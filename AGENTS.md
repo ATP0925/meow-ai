@@ -2,6 +2,10 @@
 
 Instructions for every AI coding agent working in this repository.
 
+## Project Concept (Locked)
+- **Meow AI:** Voice-first (`"bolke phone chalane wala"`), **TASK-first**, **local-first**, **fast actions** Android AI with **full device & internet access** on the rooted Galaxy J7 Pro (`SM-J730GM`, Android 9, `armeabi-v7a`).
+- Full concept blueprint: [`docs/MEOW_AI_CONCEPT.md`](./docs/MEOW_AI_CONCEPT.md). Keep core modular in Rust, single clean `main` branch, no scope creep, and keep hard anti-brick + secret-redaction guards.
+
 ## Standing Workflow Rules
 1. **GitHub Sync After Every Task:**
    - After completing **every** task, commit and push all project changes (code, docs, configs, and `HANDOFF.md`) to `https://github.com/ATP0925/meow-ai` (`main` branch, **Private**).
