@@ -38,19 +38,24 @@
 - **Git:** `2.56.1.windows.1` (global `user.name` / `user.email` configured)
 - **GitHub CLI (`gh`):** `2.98.0` (authenticated as `ATP0925`, protocol `https`, scopes include `gist`, `read:org`, `repo`, `workflow`)
 - **ADB:** `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe` *(not on default `PATH`)*
-- **Android NDK:** Present at `C:\Program Files (x86)\Android\AndroidNDK`
+- **Android NDK:** `android-ndk-r27c` at `C:\Program Files (x86)\Android\AndroidNDK\android-ndk-r27c`
 - **Android SDK / JDK:** Present under `C:\Program Files\Android` and `C:\Program Files (x86)\Android`
 - **Rust (`rustc` / `cargo`):** **Not yet installed** on host (checked `PATH` and `%USERPROFILE%\.cargo\bin`)
 
 ### Connected Android Device (via USB/ADB)
 - **Model / Codename:** Samsung Galaxy J7 Pro (`SM-J730GM`, device `j7y17lte`, product `j7y17ltextc`)
 - **ADB State:** `device` (USB serial omitted here; check locally with `adb devices -l`)
-- **Android Version:** `9` (Pie)
+- **Android Version:** `9` (Pie / API `28`)
 - **Kernel:** `Linux localhost 3.18.91-16068741 #1 SMP PREEMPT Wed Jun 23 22:28:06 KST 2021 armv8l`
-- **Userspace ABI:** `armeabi-v7a` (`armeabi-v7a,armeabi`) — **IMPORTANT:** 32-bit userspace! When cross-compiling Rust for Android on this device, use target `armv7-linux-androideabi`, not `aarch64-linux-android`.
+- **Userspace ABI:** `armeabi-v7a` (`armeabi-v7a,armeabi`) — **IMPORTANT:** 32-bit userspace! When cross-compiling Rust for Android on this device, use target `armv7-linux-androideabi` (API 28 linker `armv7a-linux-androideabi28-clang`), not `aarch64-linux-android`.
+- **Hardware (verified 2026-12-23):**
+  - **RAM:** `MemTotal: 2,891,896 kB` (~2.76 GiB), `MemAvailable: 1,142,724 kB` (~1.09 GiB free), `MemFree: 36,440 kB`, `Cached: 1,139,896 kB`
+  - **Storage (`/data`):** `54G` total, `7.3G` used, `47G` free (`14%` used)
+  - **Battery:** `100%`, `33.5°C` (`status: 5`)
+  - **CPU:** ARMv8 (`CPU architecture: 8`; `nproc` unavailable in stock `/system/bin/sh`)
 - **Root:** Magisk (`com.topjohnwu.magisk`) installed; `/sbin/su` exists.
-  - **Current Status:** `adb shell "su -c id"` returned **`Permission denied`**. Superuser permission likely needs to be granted to `Shell` (`com.android.shell`) in Magisk Manager on the phone before root commands work over ADB.
-- **Linux Environment:** Termux (`com.termux`) installed; `/data/data/com.termux` and `/data/local/tmp` exist.
+  - **Current Status:** `adb shell "su -c id"` returned **`Permission denied`** (re-checked 2026-12-23). Superuser permission needs to be granted to `Shell` (`com.android.shell`) in Magisk Manager on the phone before root commands work over ADB.
+- **Linux Environment:** Termux (`com.termux`) installed; `/data/data/com.termux` and `/data/local/tmp` exist (`ls /data/data/com.termux/files/usr/bin` denied without root, as expected).
 
 ---
 
@@ -174,7 +179,18 @@
   2. Asked the user via `ask_question` how to proceed → user chose **`Direct Public kar do (as-is, poori existing history ke saath)`**.
   3. Ran `gh repo edit ATP0925/meow-ai --visibility public --accept-visibility-change-consequences` and verified via `gh repo view ATP0925/meow-ai --json nameWithOwner,url,visibility` → **`PUBLIC`**.
   4. Updated `Private` → `Public` labels in `C:\Users\atpad\.gemini\config\rules\meow_ai_workflow.md`, `AGENTS.md`, `docs/MEOW_AI_CONCEPT.md`, and `HANDOFF.md`.
-  5. Appended Turn 9 to `HANDOFF.md`, committed, and pushed all updated files to `ATP0925/meow-ai` (`main`).
+  5. Appended Turn 9 to `HANDOFF.md`, committed, and pushed all updated files to `ATP0925/meow-ai` (`main`, commit `70b8f99`).
+
+---
+
+### Turn 10 — 2026-12-23T15:57:45+05:30
+- **User:** `okh`
+- **Assistant Response:** Ran a read-only Galaxy J7 Pro hardware, storage, battery, root, and Windows NDK readiness check (confirming ~2.76 GiB RAM / ~1.09 GiB free, 47 GB free storage, `android-ndk-r27c`, and `su -c id` still denied), noted how limited RAM validates the lean Rust daemon choice, updated `HANDOFF.md`, pushed to `ATP0925/meow-ai`, and asked which focus to scaffold first (general voice-first phone-control AI vs combo with authorized ethical-hacking/security-lab toolkit).
+- **Actions Taken:**
+  1. Ran read-only ADB check on Galaxy J7 Pro (`devices -l`, `/proc/meminfo`, `df -h`, `/proc/cpuinfo`, `dumpsys battery`, `su -c id`, Termux dir check) — serial omitted from public docs.
+  2. Verified Windows NDK version: `android-ndk-r27c` under `C:\Program Files (x86)\Android\AndroidNDK\android-ndk-r27c`.
+  3. Updated Verified Environment Snapshot, appended Turn 10, and refreshed Open Items in `c:\bro ai for j7 pro\HANDOFF.md`.
+  4. Committed and pushed `HANDOFF.md` to `ATP0925/meow-ai` (`main`).
 
 ---
 
@@ -188,8 +204,8 @@
 - **Meow AI official concept is locked** and documented at [`docs/MEOW_AI_CONCEPT.md`](./docs/MEOW_AI_CONCEPT.md).
 
 ### Open Items / Blockers
-- **Inspect J7 Pro baseline specs & Termux:** Check actual RAM, free storage, CPU cores, battery, and installed Termux packages (avoid assuming specs).
-- **Rust toolchain missing on Windows host:** Install `rustup` + `armv7-linux-androideabi` target (plus NDK linker config using `C:\Program Files (x86)\Android\AndroidNDK`).
-- **Magisk Shell root grant:** `adb shell "su -c id"` previously returned `Permission denied` — grant Superuser permission to `Shell` in Magisk Manager on the phone before root-via-ADB execution.
+- **Confirm Meow AI focus:** General voice-first phone-control AI (`docs/MEOW_AI_CONCEPT.md`) vs adding authorized ethical-hacking / pentest-lab / CTF defensive toolkit modules.
+- **Rust toolchain missing on Windows host:** Install `rustup` + `armv7-linux-androideabi` target (NDK `android-ndk-r27c` is already installed and ready for linking API 28!).
+- **Magisk Shell root grant:** `adb shell "su -c id"` returned `Permission denied` again — grant Superuser permission to `Shell` in Magisk Manager on the phone before root-via-ADB execution.
 - **ADB not on Windows `PATH`:** Invoke via full path or add `C:\Program Files (x86)\Android\android-sdk\platform-tools` to `PATH`.
 - **Next build milestone:** Scaffold modular Rust workspace (`meow-core`, `meow-android`, `meow-net`, `meow-voice`, `meow-cli`) and build fast MVP v0.1 for `armv7-linux-androideabi`.
