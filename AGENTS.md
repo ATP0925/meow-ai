@@ -24,3 +24,5 @@ Instructions for every AI coding agent working in this repository.
    - Windows NDK path: `C:\Program Files (x86)\Android\AndroidNDK`
    - Root manager: Magisk (`com.topjohnwu.magisk`, `/sbin/su`). Note: if `adb shell "su -c id"` returns `Permission denied`, grant Superuser permission to Shell in Magisk Manager.
    - Linux environment package installed: Termux (`com.termux`, `/data/data/com.termux`).
+5. **Simple Conclusion at End of Every Response:**
+   - End every response with a concise, plain-language **`Conclusion`** summarizing the main takeaway and next step.
