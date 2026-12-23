@@ -1,0 +1,32 @@
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials.json
+secrets.*
+token*
+
+# Rust build artifacts
+/target/
+**/target/
+
+# Android / build outputs
+*.apk
+*.aab
+local.properties
+.gradle/
+build/
+
+# Logs & temp files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# IDE / OS
+.vscode/
+.idea/
