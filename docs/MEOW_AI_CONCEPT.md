@@ -1,7 +1,7 @@
 # Meow AI — Official Product Concept & Architecture Blueprint
 
 **Status:** Concept Locked (2026-12-23)  
-**Repository:** `ATP0925/meow-ai` (Private, `main`)  
+**Repository:** `ATP0925/meow-ai` (Public, `main`)  
 **Target Device:** Rooted Samsung Galaxy J7 Pro (`SM-J730GM` / `j7y17lte`, Android 9 / API 28, `armeabi-v7a` userspace, Magisk + Termux)  
 **Core Language:** **Rust** (`armv7-linux-androideabi` for on-device binary)
 

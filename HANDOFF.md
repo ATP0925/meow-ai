@@ -9,7 +9,7 @@
 | Field | Value |
 | --- | --- |
 | **Project / Repo** | `ATP0925/meow-ai` (`https://github.com/ATP0925/meow-ai`) |
-| **Visibility** | `PRIVATE` |
+| **Visibility** | `PUBLIC` *(changed from `PRIVATE` on 2026-12-23)* |
 | **Default Branch** | `main` |
 | **Local Workspace** | `c:\bro ai for j7 pro` |
 | **Concept (Locked)** | Voice-first, **TASK-first**, **local-first**, **FAST ACTIONS** Android AI with **full device & internet access** ([`docs/MEOW_AI_CONCEPT.md`](./docs/MEOW_AI_CONCEPT.md)) |
@@ -20,7 +20,7 @@
 
 ## Standing Rules (User-Confirmed)
 
-1. **Upload everything to GitHub after every task** (`ATP0925/meow-ai`, Private). Never commit secrets/tokens/credentials.
+1. **Upload everything to GitHub after every task** (`ATP0925/meow-ai`, Public). Never commit secrets/tokens/credentials.
 2. **Maintain `HANDOFF.md`** with full chat history **plus** what actions were taken for each response, so any other AI agent can immediately understand the project state and history.
 3. **Write code in Rust** wherever appropriate/needed.
 4. **Standing device permission:** The user has a connected rooted Android phone (Galaxy J7 Pro) and grants standing permission across all chats to test on it, use Linux on it, and make project-needed changes (back up critical files before any risky system-level changes).
@@ -162,14 +162,26 @@
 - **Actions Taken:**
   1. Left [`docs/MEOW_AI_CONCEPT.md`](./docs/MEOW_AI_CONCEPT.md) unchanged pending scope clarification.
   2. Appended Turn 8 to `c:\bro ai for j7 pro\HANDOFF.md`.
-  3. Committed and pushed `HANDOFF.md` to `ATP0925/meow-ai` (`main`).
+  3. Committed and pushed `HANDOFF.md` to `ATP0925/meow-ai` (`main`, commit `d34e800`).
+
+---
+
+### Turn 9 — 2026-12-23T15:21:57+05:30
+- **User:** `@[https://github.com/ATP0925/meow-ai] public karo repo ko`
+- **Assistant Response:** Scanned the repo for secrets/PII, warned that while no API keys/tokens were present, private `BroAI` analysis, local Windows paths, and full chat history (including Turn 8) would become public; after the user confirmed direct public visibility as-is, flipped `ATP0925/meow-ai` to `PUBLIC`, updated `Private` → `Public` labels in docs/rules, logged Turn 9, and pushed to `main`.
+- **Actions Taken:**
+  1. Ran `git status` and `git grep` secret/PII scan across tracked files → confirmed no API keys, tokens, passwords, or device serials; noted `docs/broai-analysis.md` (private `BroAI` details), Windows username path, and Turn 8 chat text.
+  2. Asked the user via `ask_question` how to proceed → user chose **`Direct Public kar do (as-is, poori existing history ke saath)`**.
+  3. Ran `gh repo edit ATP0925/meow-ai --visibility public --accept-visibility-change-consequences` and verified via `gh repo view ATP0925/meow-ai --json nameWithOwner,url,visibility` → **`PUBLIC`**.
+  4. Updated `Private` → `Public` labels in `C:\Users\atpad\.gemini\config\rules\meow_ai_workflow.md`, `AGENTS.md`, `docs/MEOW_AI_CONCEPT.md`, and `HANDOFF.md`.
+  5. Appended Turn 9 to `HANDOFF.md`, committed, and pushed all updated files to `ATP0925/meow-ai` (`main`).
 
 ---
 
 ## Current Status & Next Steps
 
 ### Current Status
-- Private GitHub repository `ATP0925/meow-ai` is initialized and synced with `c:\bro ai for j7 pro`.
+- **Public** GitHub repository `ATP0925/meow-ai` is initialized and synced with `c:\bro ai for j7 pro`.
 - Standing rules are persisted both globally (`C:\Users\atpad\.gemini\config\rules\meow_ai_workflow.md`) and in-repo (`AGENTS.md`).
 - Galaxy J7 Pro (`SM-J730GM`) is connected and reachable via ADB (`C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe`).
 - Full cross-branch analysis of `ATP0925/BroAI` completed and saved at [`docs/broai-analysis.md`](./docs/broai-analysis.md).

@@ -8,7 +8,7 @@ Instructions for every AI coding agent working in this repository.
 
 ## Standing Workflow Rules
 1. **GitHub Sync After Every Task:**
-   - After completing **every** task, commit and push all project changes (code, docs, configs, and `HANDOFF.md`) to `https://github.com/ATP0925/meow-ai` (`main` branch, **Private**).
+   - After completing **every** task, commit and push all project changes (code, docs, configs, and `HANDOFF.md`) to `https://github.com/ATP0925/meow-ai` (`main` branch, **Public**).
    - Never commit secrets, API keys, tokens, `.env` files, or private keys. Redact sensitive values before writing to `HANDOFF.md`.
 2. **Update `HANDOFF.md` Every Turn:**
    - Read `HANDOFF.md` at the start of any session to recover context.
