@@ -1,0 +1,16 @@
+[package]
+name = "meow-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "meow"
+path = "src/main.rs"
+
+[dependencies]
+meow-core.workspace = true
+meow-android.workspace = true
+meow-net.workspace = true
+meow-voice.workspace = true
+serde_json.workspace = true

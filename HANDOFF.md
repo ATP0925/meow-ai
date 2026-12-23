@@ -40,7 +40,8 @@
 - **ADB:** `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe` *(not on default `PATH`)*
 - **Android NDK:** `android-ndk-r27c` at `C:\Program Files (x86)\Android\AndroidNDK\android-ndk-r27c`
 - **Android SDK / JDK:** Present under `C:\Program Files\Android` and `C:\Program Files (x86)\Android`
-- **Rust (`rustc` / `cargo`):** **Not yet installed** on host (checked `PATH` and `%USERPROFILE%\.cargo\bin`)
+- **Rust (`rustc` / `cargo`):** **`1.100.1`** (`x86_64-pc-windows-msvc` + **`armv7-linux-androideabi`** + `clippy` + `rustfmt` installed at `%USERPROFILE%\.cargo\bin`)
+- **Visual Studio:** Visual Studio 18 Enterprise (`C:\Program Files\Microsoft Visual Studio\18\Enterprise`)
 
 ### Connected Android Device (via USB/ADB)
 - **Model / Codename:** Samsung Galaxy J7 Pro (`SM-J730GM`, device `j7y17lte`, product `j7y17ltextc`)
@@ -190,22 +191,54 @@
   1. Ran read-only ADB check on Galaxy J7 Pro (`devices -l`, `/proc/meminfo`, `df -h`, `/proc/cpuinfo`, `dumpsys battery`, `su -c id`, Termux dir check) — serial omitted from public docs.
   2. Verified Windows NDK version: `android-ndk-r27c` under `C:\Program Files (x86)\Android\AndroidNDK\android-ndk-r27c`.
   3. Updated Verified Environment Snapshot, appended Turn 10, and refreshed Open Items in `c:\bro ai for j7 pro\HANDOFF.md`.
-  4. Committed and pushed `HANDOFF.md` to `ATP0925/meow-ai` (`main`).
+  4. Committed and pushed `HANDOFF.md` to `ATP0925/meow-ai` (`main`, commit `fda96ff`).
+
+---
+
+### Turn 11 — 2026-12-23T16:07:53+05:30
+- **User:** `okh aab bina ruke kaam kr`
+- **Assistant Response:** Built, tested, linted, cross-compiled, deployed, and benchmarked **Meow AI v0.1.0** end-to-end in modular **Rust** on the connected Samsung Galaxy J7 Pro (`SM-J730GM`, Android 9, `armeabi-v7a`). Delivered a **`385,896`-byte (`0.37 MB`)** stripped ARMv7 binary using **`2,036 kB` VmRSS (~2.0 MB RAM)** while serving authenticated loopback HTTP, with **`11/11` host tests passing**, **`0` clippy warnings**, and live verified device commands, anti-brick guard, negation guard, and chunked HTTP/1.1 fetching. Also added GitHub Actions CI (`.github/workflows/ci.yml`), `scripts/build-android-armv7.ps1`, and `README.md`, then pushed everything to `ATP0925/meow-ai` (`main`).
+- **Actions Taken:**
+  1. Verified host build tools (`winget`, Visual Studio 18 Enterprise, `android-ndk-r27c` with `armv7a-linux-androideabi28-clang.cmd`, `llvm-ar.exe`, `llvm-strip.exe`); re-checked `su -c id` (`Permission denied` still pending Magisk grant).
+  2. Installed Rust `1.100.1` (`rustup`, `stable`, `clippy`, `rustfmt`, target `armv7-linux-androideabi`) via official `rustup-init.exe`.
+  3. Scaffolded clean 5-crate Rust workspace (`Cargo.toml`, `Cargo.lock`, `.github/workflows/ci.yml`, `scripts/build-android-armv7.ps1`, `README.md`):
+     - `crates/meow-core/` (`intent.rs`, `outcome.rs`, `safety.rs`, `router.rs`)
+     - `crates/meow-android/` (`shell.rs`, `apps.rs`, `device.rs`, `executor.rs`)
+     - `crates/meow-net/` (`http.rs`, `search.rs`, `llm.rs`)
+     - `crates/meow-voice/` (`bridge.rs`)
+     - `crates/meow-cli/` (`main.rs`, `server.rs`)
+  4. Caught and fixed real bugs during build, test, and live phone verification:
+     - Fixed `TaskResult::done` type-inference error in `meow-android/src/executor.rs` and removed unused `repository` / `meow-core` manifest warnings.
+     - Fixed `validate_url` scheme bypass bug caught by unit test (`javascript:alert(1)`).
+     - Added case-insensitive prefix routing (`strip_prefix_ci`), `Bearer <token>` redaction, and `Content-Length` TCP loop + case-insensitive Bearer auth in `server.rs`.
+     - Fixed `scripts/build-android-armv7.ps1` `Test-Path "cargo"` bug using `Get-Command`.
+     - Fixed live HTTP/1.1 chunked transfer-encoding bug discovered on J7 Pro `fetch http://example.com` (`241 Example Domain ... 0` → clean text) and changed `battery_temp_c` from `f32` to `f64` (`35.29999923706055` → `35.6`).
+     - Cleared all `clippy -- -D warnings` diagnostics (`manual_pattern_char_comparison`, `doc_lazy_continuation`, `collapsible_if`, `while_let_loop`).
+  5. Verified host suite: `cargo fmt --all -- --check` PASS, `cargo clippy --workspace --all-targets -- -D warnings` PASS (`0` warnings), `cargo test --workspace` **`11/11` PASS**.
+  6. Cross-compiled release `armv7-linux-androideabi` binary (`385,896` bytes, LTO + strip, API 28) and deployed to `/data/local/tmp/meow` on J7 Pro (`0.003s` push).
+  7. Live device verification on `SM-J730GM`:
+     - `doctor` → `0ms`, `android/arm`, `root=false`, `stt=false`, `tts=false`
+     - `status --json` → `178ms` (`1687/2824 MB` avail RAM, `100%`, `35.6°C`, `Termux: YES`)
+     - `run "YouTube mat kholo"` → `DONE` (`negated`), `0ms`
+     - `run "shell uname -a"` → `DONE`, `47ms`
+     - `run "shell rm -rf /system"` & `POST /task` `shell rm -rf /efs` → `FAILED` (blocked by anti-brick guard), `0ms`
+     - `run "list apps youtube"` → `DONE` (`1` pkg), `77ms`
+     - `fetch http://example.com` → `DONE`, `HTTP 200`, `1,173ms`, clean chunked decode (note: stock Android 9 has no `/system/bin/curl`, so HTTPS awaits Termux `curl`)
+     - `meow serve 18787` (with `MEOW_TOKEN`) → **`VmRSS: 2,036 kB`**, `VmSize: 5,044 kB`; `GET /health` unauth → **`401`**, auth → **`200`**; `POST /task` verified; server cleanly killed and port forward removed.
+  8. Scanned files for secrets, committed, and pushed Meow AI v0.1.0 + CI + `HANDOFF.md` + `README.md` to `ATP0925/meow-ai` (`main`).
 
 ---
 
 ## Current Status & Next Steps
 
 ### Current Status
-- **Public** GitHub repository `ATP0925/meow-ai` is initialized and synced with `c:\bro ai for j7 pro`.
+- **Public** GitHub repository `ATP0925/meow-ai` now holds the **working, live-tested Meow AI v0.1.0 Rust workspace** + GitHub Actions CI (`.github/workflows/ci.yml`).
+- Galaxy J7 Pro (`SM-J730GM`, Android 9, `armeabi-v7a`) runs `/data/local/tmp/meow` (`385,896` bytes, `~2.0 MB` VmRSS when serving).
 - Standing rules are persisted both globally (`C:\Users\atpad\.gemini\config\rules\meow_ai_workflow.md`) and in-repo (`AGENTS.md`).
-- Galaxy J7 Pro (`SM-J730GM`) is connected and reachable via ADB (`C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe`).
-- Full cross-branch analysis of `ATP0925/BroAI` completed and saved at [`docs/broai-analysis.md`](./docs/broai-analysis.md).
-- **Meow AI official concept is locked** and documented at [`docs/MEOW_AI_CONCEPT.md`](./docs/MEOW_AI_CONCEPT.md).
 
 ### Open Items / Blockers
-- **Confirm Meow AI focus:** General voice-first phone-control AI (`docs/MEOW_AI_CONCEPT.md`) vs adding authorized ethical-hacking / pentest-lab / CTF defensive toolkit modules.
-- **Rust toolchain missing on Windows host:** Install `rustup` + `armv7-linux-androideabi` target (NDK `android-ndk-r27c` is already installed and ready for linking API 28!).
-- **Magisk Shell root grant:** `adb shell "su -c id"` returned `Permission denied` again — grant Superuser permission to `Shell` in Magisk Manager on the phone before root-via-ADB execution.
-- **ADB not on Windows `PATH`:** Invoke via full path or add `C:\Program Files (x86)\Android\android-sdk\platform-tools` to `PATH`.
-- **Next build milestone:** Scaffold modular Rust workspace (`meow-core`, `meow-android`, `meow-net`, `meow-voice`, `meow-cli`) and build fast MVP v0.1 for `armv7-linux-androideabi`.
+- **Magisk Shell root grant:** `adb shell "su -c id"` still returns `Permission denied` — grant Superuser permission to `Shell` in Magisk Manager on the phone to unlock root Wi-Fi/BT/sysfs/system power.
+- **Termux packages (`curl` + `termux-api`):** Stock Android 9 has no `/system/bin/curl` — install `curl` and `termux-api` in Termux (plus Termux:API app) to enable HTTPS fetch/search, Cloud LLM calls, torch via API, and voice STT/TTS.
+- **LLM backend env config:** Set `MEOW_LOCAL_LLM_URL` (LAN/PC) and/or `MEOW_CLOUD_API_KEY` on device (never commit keys!).
+- **Optional scope decision:** Confirm if authorized ethical-hacking / defensive pentest-lab modules (own devices/home Wi-Fi/CTF) should be added as a separate `meow-sec` crate later.
+- **Next v0.2 milestone:** Add contact lookup / WhatsApp / media intent shortcuts, Termux-native HTTPS (`rustls` or Termux `curl` verification), persistent encrypted local memory, and a lightweight Android trigger app/widget.

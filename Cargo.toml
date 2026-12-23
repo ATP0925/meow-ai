@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/meow-core",
+    "crates/meow-android",
+    "crates/meow-net",
+    "crates/meow-voice",
+    "crates/meow-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+meow-core = { path = "crates/meow-core" }
+meow-android = { path = "crates/meow-android" }
+meow-net = { path = "crates/meow-net" }
+meow-voice = { path = "crates/meow-voice" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
